@@ -29,6 +29,7 @@ import {
   mintCode,
   redirectToClient,
   resourceUrl,
+  stripTrailingSlashes,
 } from '@/lib/mcp/oauth';
 
 export const runtime = 'nodejs';
@@ -78,7 +79,7 @@ export async function GET(req: NextRequest) {
     return redirectToClient(redirectUri, { error: 'invalid_request', error_description: 'PKCE with S256 is required.', state });
   }
   const resource = q.get('resource');
-  if (resource && resource.replace(/\/+$/, '') !== resourceUrl(req)) {
+  if (resource && stripTrailingSlashes(resource) !== resourceUrl(req)) {
     return redirectToClient(redirectUri, { error: 'invalid_target', error_description: 'Unknown resource.', state });
   }
 

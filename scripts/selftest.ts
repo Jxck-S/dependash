@@ -24,7 +24,7 @@ import { agentFixPrompt, alertsMarkdown, groupByRepo, repoNames } from '../src/l
 import { bumpFor, classify, compareVersions, matchPr, reachesPatch, summarizeCi, triageRepo } from '../src/lib/fixes';
 import type { GitHubClient } from '../src/lib/github';
 import { sealTyped, unsealTyped } from '../src/lib/session';
-import { pkceMatches, registerClient, validRedirectUri } from '../src/lib/mcp/oauth';
+import { pkceMatches, registerClient, stripTrailingSlashes, validRedirectUri } from '../src/lib/mcp/oauth';
 import { handleMessage } from '../src/lib/mcp/server';
 import crypto from 'node:crypto';
 
@@ -488,6 +488,18 @@ check('PKCE S256 verification', () => {
   assert.ok(pkceMatches(verifier, challenge));
   assert.ok(!pkceMatches(`${verifier}x`, challenge));
   assert.ok(!pkceMatches('short', challenge));
+});
+check('resource trailing slashes are stripped in linear time', () => {
+  const url = 'https://dash.example/api/mcp';
+  for (const s of [url, `${url}/`, `${url}///`]) assert.equal(stripTrailingSlashes(s), url);
+  for (const s of ['', `${url}/x`, `${url}//x`, `${url}/?a=1`, `${url}/\n`, `/${url}`]) assert.equal(stripTrailingSlashes(s), s);
+  assert.equal(stripTrailingSlashes('///'), '');
+  // The regex this replaced took many seconds on this input.
+  const long = `${'/'.repeat(500_000)}x`;
+  const start = performance.now();
+  assert.equal(stripTrailingSlashes(long), long);
+  assert.equal(stripTrailingSlashes(url + '/'.repeat(500_000)), url);
+  assert.ok(performance.now() - start < 1000);
 });
 check('redirect URIs: https, loopback http, app schemes only', () => {
   assert.ok(validRedirectUri('https://claude.ai/api/mcp/auth_callback'));
