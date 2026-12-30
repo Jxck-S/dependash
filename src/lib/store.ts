@@ -30,9 +30,9 @@ export function snapshotFile(): string {
 
 /** Read the last fetch, or null if nothing has been collected yet. */
 export function readSnapshot(file = snapshotFile()): Snapshot | null {
-  if (!fs.existsSync(file)) return null;
+  if (!fs.existsSync(/* turbopackIgnore: true */ file)) return null;
   try {
-    const parsed = JSON.parse(fs.readFileSync(file, 'utf8')) as Snapshot;
+    const parsed = JSON.parse(fs.readFileSync(/* turbopackIgnore: true */ file, 'utf8')) as Snapshot;
     if (!parsed || !Array.isArray(parsed.repos) || !Array.isArray(parsed.alerts)) {
       return null;
     }

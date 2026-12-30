@@ -44,6 +44,9 @@ const tooltipStyle = {
   fontSize: 12,
 };
 
+/** recharts 3 sorts tooltip rows by name by default; keep them in series order. */
+const seriesOrder = () => 0;
+
 const RANGES = [
   { label: '30d', days: 30 },
   { label: '90d', days: 90 },
@@ -99,8 +102,8 @@ export function SeverityTrendChart({ data }: { data: DailyPoint[] }) {
           <CartesianGrid stroke={COLORS.grid} strokeDasharray="3 3" vertical={false} />
           <XAxis dataKey="date" {...axisProps()} minTickGap={28} />
           <YAxis {...axisProps()} allowDecimals={false} />
-          <Tooltip contentStyle={tooltipStyle} />
-          <Legend wrapperStyle={{ fontSize: 12 }} />
+          <Tooltip contentStyle={tooltipStyle} itemSorter={seriesOrder} />
+          <Legend wrapperStyle={{ fontSize: 12 }} itemSorter={null} />
           {(['critical', 'high', 'medium', 'low'] as const).map((sev) => (
             <Area
               key={sev}
@@ -135,8 +138,8 @@ export function ChurnChart({ data }: { data: DailyPoint[] }) {
           <CartesianGrid stroke={COLORS.grid} strokeDasharray="3 3" vertical={false} />
           <XAxis dataKey="date" {...axisProps()} minTickGap={28} />
           <YAxis {...axisProps()} allowDecimals={false} />
-          <Tooltip contentStyle={tooltipStyle} />
-          <Legend wrapperStyle={{ fontSize: 12 }} />
+          <Tooltip contentStyle={tooltipStyle} itemSorter={seriesOrder} />
+          <Legend wrapperStyle={{ fontSize: 12 }} itemSorter={null} />
           <Bar dataKey="newAlerts" name="new" fill={COLORS.critical} radius={[2, 2, 0, 0]} />
           <Bar dataKey="fixedAlerts" name="fixed" fill={COLORS.fixed} radius={[2, 2, 0, 0]} />
           <Bar dataKey="dismissedAlerts" name="dismissed" fill={COLORS.dismissed} radius={[2, 2, 0, 0]} />
@@ -170,8 +173,8 @@ export function FixVelocityChart({ data }: { data: DailyPoint[] }) {
           <CartesianGrid stroke={COLORS.grid} strokeDasharray="3 3" vertical={false} />
           <XAxis dataKey="date" {...axisProps()} minTickGap={28} />
           <YAxis {...axisProps()} allowDecimals={false} />
-          <Tooltip contentStyle={tooltipStyle} />
-          <Legend wrapperStyle={{ fontSize: 12 }} />
+          <Tooltip contentStyle={tooltipStyle} itemSorter={seriesOrder} />
+          <Legend wrapperStyle={{ fontSize: 12 }} itemSorter={null} />
           <Line type="monotone" dataKey="fixed" stroke={COLORS.fixed} dot={false} strokeWidth={2} />
           <Line
             type="monotone"
@@ -204,13 +207,13 @@ export function SeverityPie({
       ) : (
         <ResponsiveContainer width="100%" height={260}>
           <PieChart>
-            <Pie data={data} dataKey="value" nameKey="name" innerRadius={62} outerRadius={100} paddingAngle={2}>
+            <Pie legendType="circle" data={data} dataKey="value" nameKey="name" innerRadius={62} outerRadius={100} paddingAngle={2}>
               {data.map((d) => (
                 <Cell key={d.name} fill={COLORS[d.name as keyof typeof COLORS]} />
               ))}
             </Pie>
-            <Tooltip contentStyle={tooltipStyle} />
-            <Legend wrapperStyle={{ fontSize: 12 }} />
+            <Tooltip contentStyle={tooltipStyle} itemSorter={seriesOrder} />
+            <Legend wrapperStyle={{ fontSize: 12 }} itemSorter={null} />
           </PieChart>
         </ResponsiveContainer>
       )}
@@ -231,8 +234,8 @@ export function EcosystemChart({ data }: { data: EcosystemBreakdown[] }) {
             <CartesianGrid stroke={COLORS.grid} strokeDasharray="3 3" horizontal={false} />
             <XAxis type="number" {...axisProps()} allowDecimals={false} />
             <YAxis type="category" dataKey="ecosystem" {...axisProps()} width={80} />
-            <Tooltip contentStyle={tooltipStyle} />
-            <Legend wrapperStyle={{ fontSize: 12 }} />
+            <Tooltip contentStyle={tooltipStyle} itemSorter={seriesOrder} />
+            <Legend wrapperStyle={{ fontSize: 12 }} itemSorter={null} />
             {(['critical', 'high', 'medium', 'low'] as const).map((sev) => (
               <Bar key={sev} dataKey={sev} stackId="s" fill={COLORS[sev]} />
             ))}
@@ -253,8 +256,8 @@ export function AgingChart({ data }: { data: AgingBucket[] }) {
           <CartesianGrid stroke={COLORS.grid} strokeDasharray="3 3" vertical={false} />
           <XAxis dataKey="label" {...axisProps()} />
           <YAxis {...axisProps()} allowDecimals={false} />
-          <Tooltip contentStyle={tooltipStyle} />
-          <Legend wrapperStyle={{ fontSize: 12 }} />
+          <Tooltip contentStyle={tooltipStyle} itemSorter={seriesOrder} />
+          <Legend wrapperStyle={{ fontSize: 12 }} itemSorter={null} />
           {(['critical', 'high', 'medium', 'low'] as const).map((sev) => (
             <Bar key={sev} dataKey={sev} stackId="a" fill={COLORS[sev]} />
           ))}
