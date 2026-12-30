@@ -64,6 +64,13 @@ export function resourceUrl(req: NextRequest): string {
   return `${publicOrigin(req)}/api/mcp`;
 }
 
+/** Linear-time: /\/+$/ backtracks quadratically on long runs of slashes. */
+export function stripTrailingSlashes(s: string): string {
+  let end = s.length;
+  while (end > 0 && s[end - 1] === '/') end -= 1;
+  return s.slice(0, end);
+}
+
 export function protectedResourceMetadata(req: NextRequest) {
   const origin = publicOrigin(req);
   return {
